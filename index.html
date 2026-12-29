@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mz-theme="network">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAB 60 — مختبر هندسة مراكز البيانات والمنشآت الحرجة | المطور مرتضى</title>
+<meta name="description" content="Data Center & Critical Facilities Engineering Lab — LAB 60 by Developer Mortada. Bilingual interactive university lab: PUE/DCiE, cooling and airflow, rack density and capacity, UPS and battery runtime, generator and fuel, availability and redundancy, WUE/CUE sustainability, strict power-log CSV analysis. Educational only — not a critical-facility design or Tier certification.">
+<style>
+:root{--bg:#050b1d;--panel:rgba(13,30,64,.88);--panel2:rgba(10,24,52,.92);--ink:#e8f3ff;--mut:#a5c8ea;--em:#34d399;--sky:#7dd3fc;--vio:#a78bfa;--red:#ef4444;--line:rgba(125,211,252,.35)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1100px 600px at 85% -5%,#0d3a2e 0,transparent 60%),radial-gradient(900px 550px at 5% 0,#2a1650 0,transparent 55%),var(--bg);color:var(--ink);line-height:1.65}
+#mzScroll{position:fixed;top:0;inset-inline-start:0;height:4px;width:0;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio));z-index:60}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:14px 16px 90px}
+.skip{position:absolute;inset-inline-start:8px;top:-60px;background:#0b2a4a;color:#fff;padding:8px 14px;border-radius:10px;z-index:70}
+.skip:focus{top:8px}
+nav{position:sticky;top:8px;z-index:50;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(8,20,44,.86);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--line);border-radius:16px;padding:8px 10px}
+nav a{color:var(--ink);text-decoration:none;padding:7px 10px;border-radius:10px;font-size:.92rem}
+nav a:hover,nav a:focus{background:rgba(56,189,248,.18)}
+nav .sp{flex:1}
+.btn{cursor:pointer;border:1px solid rgba(52,211,153,.55);color:#04160f;font-weight:700;border-radius:12px;padding:9px 16px;background:linear-gradient(100deg,var(--em),var(--sky),var(--vio),var(--em));background-size:240% 100%;animation:flow 6s linear infinite;position:relative;overflow:hidden;font:inherit}
+.btn.ghost{background:rgba(14,32,66,.9);color:var(--ink);border-color:var(--line)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@keyframes flow{to{background-position:240% 0}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 rgba(52,211,153,0)}50%{box-shadow:0 0 22px rgba(56,189,248,.35)}}
+.hero{margin-top:16px}
+.mz-scene{height:300px;border-radius:20px;overflow:hidden;background:radial-gradient(circle at 78% 22%,#134e4a,#123a5e 45%,#07122b 78%);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.mz-scene canvas{width:100%;height:100%;display:block}
+h1{font-size:clamp(1.6rem,5vw,2.9rem);line-height:1.3;margin:18px 0 6px;background:linear-gradient(100deg,#a7f3d0,#bae6fd,#ddd6fe,#a7f3d0);background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 7s linear infinite;filter:drop-shadow(0 0 14px rgba(56,189,248,.25))}
+.lead{font-size:1.08rem;color:#d7ebff;max-width:62em}
+.dev{font-weight:800;color:var(--em);letter-spacing:.02em}
+.note{background:rgba(124,45,18,.35);border:1px solid rgba(251,191,36,.55);border-radius:14px;padding:10px 14px;color:#fde68a}
+.heroLinks{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.heroLinks a{color:#04160f;background:linear-gradient(100deg,var(--sky),var(--em));font-weight:700;text-decoration:none;padding:8px 14px;border-radius:12px}
+.card{scroll-margin-top:150px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;margin:18px 0;backdrop-filter:blur(12px);position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--em),var(--sky),var(--vio),var(--em));background-size:240% 100%;animation:flow 8s linear infinite}
+h2{margin:4px 0 8px;font-size:1.45rem}
+h3{margin:16px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
+.field label{display:block;color:var(--mut);font-size:.92rem;margin-bottom:4px}
+input,textarea,select{width:100%;background:#071633;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit}
+textarea{min-height:110px;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;font-size:.92rem}
+.out{overflow-x:auto;background:var(--panel2);border:1px solid rgba(52,211,153,.4);border-radius:14px;padding:12px 16px;min-height:52px;overflow-wrap:anywhere;margin-top:12px}
+.out table{width:100%;border-collapse:collapse}
+.out td,.out th{padding:5px 8px;border-bottom:1px solid rgba(125,211,252,.18);text-align:start}
+.msg{color:#fca5a5;font-weight:700;min-height:1.4em;margin-top:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{border-radius:16px;padding:14px;background:rgba(14,32,66,.92);border:1px solid rgba(110,231,183,.4);position:relative;overflow:hidden;animation:pulseGlow 3.6s ease-in-out infinite}
+.kpi:nth-child(3n){animation-delay:1.2s}.kpi:nth-child(3n+1){animation-delay:.6s}
+.kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#10b981,#38bdf8,#a78bfa,#10b981);background-size:220% 100%;animation:flow 5s linear infinite}
+.kpi span{display:block;color:var(--mut);font-size:.85rem}
+.kpi strong{font-size:1.25rem;background:linear-gradient(100deg,#d1fae5,#bae6fd,#ddd6fe);-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+#eventLog{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 16px;max-height:150px;overflow:auto;font-size:.92rem}
+canvas.chart{width:100%;height:220px;display:block;background:rgba(7,22,51,.7);border:1px solid var(--line);border-radius:14px;margin-top:12px}
+.eq{direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace;background:rgba(7,22,51,.8);border:1px dashed var(--line);border-radius:12px;padding:10px 14px;overflow-x:auto;white-space:pre-wrap}
+footer{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
+footer a{color:var(--sky)}
+#sabBtn{position:fixed;bottom:18px;inset-inline-end:18px;width:64px;height:64px;border-radius:50%;border:2px solid rgba(255,255,255,.5);cursor:pointer;z-index:80;background:radial-gradient(circle at 32% 28%,#fca5a5,#ef4444 55%,#991b1b);box-shadow:0 10px 30px rgba(239,68,68,.5);animation:pulseGlow 3s ease-in-out infinite}
+#sabBtn .eye{position:absolute;top:22px;width:14px;height:14px;border-radius:50%;background:#fff}
+#sabBtn .eye::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#111827;transform:translate(var(--px,0),var(--py,0))}
+#sabBtn .e1{left:16px}#sabBtn .e2{right:16px}
+#sabPanel{position:fixed;bottom:92px;inset-inline-end:18px;width:min(380px,calc(100vw - 36px));max-height:min(560px,calc(100dvh - 120px));z-index:81;background:rgba(8,20,44,.97);border:1px solid var(--line);border-radius:20px;padding:16px;display:none;flex-direction:column;gap:10px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+#sabPanel.open{display:flex}
+#sabMsgs{overflow:auto;display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}
+.bub{padding:9px 12px;border-radius:14px;max-width:92%;overflow-wrap:anywhere}
+.bub.me{align-self:flex-end;background:rgba(52,211,153,.25)}
+.bub.her{align-self:flex-start;background:rgba(56,189,248,.18)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{cursor:pointer;border:1px solid var(--line);background:rgba(14,32,66,.9);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.88rem}
+#sabForm{display:flex;gap:8px}
+#sabForm input{flex:1}
+@media (max-width:480px){.card{scroll-margin-top:175px}.wrap{padding:10px 10px 90px}.card{padding:14px}.mz-scene{height:230px}.kpis{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}nav a{padding:6px 7px;font-size:.85rem}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="mzScroll" aria-hidden="true"></div>
+<a class="skip" href="#dashboard" data-ar="تخطَّ إلى لوحة التحكم" data-en="Skip to dashboard">تخطَّ إلى لوحة التحكم</a>
+<div class="wrap">
+<nav aria-label="LAB 60">
+<a href="#dashboard" data-ar="اللوحة" data-en="Dashboard">اللوحة</a>
+<a href="#pue">PUE</a>
+<a href="#cooling" data-ar="التبريد" data-en="Cooling">التبريد</a>
+<a href="#racks" data-ar="الراكات" data-en="Racks">الراكات</a>
+<a href="#ups">UPS</a>
+<a href="#gen" data-ar="المولّد" data-en="Generator">المولّد</a>
+<a href="#avail" data-ar="التوفر" data-en="Availability">التوفر</a>
+<a href="#sustain" data-ar="الاستدامة" data-en="Sustainability">الاستدامة</a>
+<a href="#csv">CSV</a>
+<span class="sp"></span>
+<button class="btn ghost" id="langBtn" type="button">English</button>
+</nav>
+
+<header class="hero">
+<div class="mz-scene" aria-hidden="true"><canvas id="heroCanvas"></canvas></div>
+<p class="dev">MURTAZA ENGINEERING &amp; TECHNOLOGY LABS · LAB 60 · Developer: MURTAZA</p>
+<h1 data-ar="مختبر هندسة مراكز البيانات والمنشآت الحرجة" data-en="Data Center &amp; Critical Facilities Engineering Lab">مختبر هندسة مراكز البيانات والمنشآت الحرجة</h1>
+<p class="lead" data-ar="مختبر جامعي تفاعلي يحسب حقيقياً في متصفحك: كفاءة PUE/DCiE، التبريد وتدفق الهواء ووحدات CRAH، كثافة الراكات والسعة، UPS والبطارية، المولّد والوقود، التوفر والتكرار، الماء والكربون، وتحليل سجل قدرة CSV صارم — لوحة 14 مؤشراً حية وصابونة AI تجيب من بياناتك." data-en="An interactive university lab that computes for real in your browser: PUE/DCiE efficiency, cooling, airflow and CRAH units, rack density and capacity, UPS and battery, generator and fuel, availability and redundancy, water and carbon, and strict power-log CSV analysis — a live 14-indicator dashboard and Sabouna AI answering from your data.">مختبر جامعي تفاعلي يحسب حقيقياً في متصفحك: كفاءة PUE/DCiE، التبريد وتدفق الهواء ووحدات CRAH، كثافة الراكات والسعة، UPS والبطارية، المولّد والوقود، التوفر والتكرار، الماء والكربون، وتحليل سجل قدرة CSV صارم — لوحة 14 مؤشراً حية وصابونة AI تجيب من بياناتك.</p>
+<p class="dev" data-ar="المطور مرتضى / Developer Mortada" data-en="Developer Mortada / المطور مرتضى">المطور مرتضى / Developer Mortada</p>
+<p class="note" id="sampleBanner" data-ar="⚠ البيانات الافتراضية عيّنة اصطناعية موسومة لأغراض التعليم — عدّل أي حقل لتصبح بياناتك. تعليمي فقط: ليس تصميم منشأة حرجة ولا اعتماد Tier ولا بديلاً عن مهندس مؤهل." data-en="⚠ Default data is a labelled synthetic sample for education — edit any field to make it yours. Educational only: not a critical-facility design, not a Tier certification, and no substitute for a qualified engineer.">⚠ البيانات الافتراضية عيّنة اصطناعية موسومة لأغراض التعليم — عدّل أي حقل لتصبح بياناتك. تعليمي فقط: ليس تصميم منشأة حرجة ولا اعتماد Tier ولا بديلاً عن مهندس مؤهل.</p>
+<div class="heroLinks">
+<a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-ar="المنصة الموحدة" data-en="Unified labs platform">المنصة الموحدة</a>
+<a href="https://murtaza-omr.github.io/" data-ar="منصة المطور مرتضى" data-en="Mortada Platform">منصة المطور مرتضى</a>
+<a href="https://github.com/Murtaza-omr/lab-data-center-critical-facilities" data-ar="المستودع" data-en="Repository">المستودع</a>
+</div>
+<p data-ar="طريقة الاستخدام: عدّل أي مدخل في الأقسام الثمانية — تُعاد حسابات اللوحة والرسوم فوراً بلا زر حساب. الصق أو استورد CSV في القسم 8، وصدّر CSV/JSON من اللوحة، واسأل صابونة AI عن PUE أو زمن البطارية أو التوفر. ملاحظة: مدخلات الأقسام مستقلة — تغيير IT في قسم لا يغيّر بقية الأقسام تلقائياً." data-en="How to use: edit any input in the eight sections — the dashboard and charts recompute immediately, no calculate button. Paste or import a CSV in section 8, export CSV/JSON from the dashboard, and ask Sabouna AI about PUE, battery runtime or availability. Note: section inputs are independent — changing IT in one section does not change the others automatically.">طريقة الاستخدام: عدّل أي مدخل في الأقسام الثمانية — تُعاد حسابات اللوحة والرسوم فوراً بلا زر حساب. الصق أو استورد CSV في القسم 8، وصدّر CSV/JSON من اللوحة، واسأل صابونة AI عن PUE أو زمن البطارية أو التوفر.</p>
+</header>
+
+<section class="card" id="dashboard">
+<h2 data-ar="لوحة التحكم الحية — 14 مؤشراً محسوباً" data-en="Live dashboard — 14 computed indicators">لوحة التحكم الحية — 14 مؤشراً محسوباً</h2>
+<div class="kpis" id="kpis"></div>
+<canvas class="chart" id="pueChart" role="img" aria-label="PUE chart"></canvas>
+<div class="row">
+<button class="btn" id="exportCsvBtn" type="button" data-ar="تصدير CSV" data-en="Export CSV">تصدير CSV</button>
+<button class="btn ghost" id="exportJsonBtn" type="button" data-ar="تصدير JSON" data-en="Export JSON">تصدير JSON</button>
+</div>
+<h3 data-ar="سجل أحداث الجلسة" data-en="Session event log">سجل أحداث الجلسة</h3>
+<div id="eventLog" aria-live="polite"></div>
+</section>
+
+<section class="card" id="pue">
+<h2 data-ar="1) كفاءة الطاقة PUE / DCiE" data-en="1) Energy efficiency — PUE / DCiE">1) كفاءة الطاقة PUE / DCiE</h2>
+<p data-ar="PUE = طاقة المنشأة ÷ طاقة IT عبر فترة (ISO/IEC 30134)؛ هنا نسبة قدرة لحظية تقريبية موسومة، وDCiE مقلوبها (The Green Grid). الكلفة والانبعاثات بعوامل تدخلها أنت." data-en="PUE = facility energy ÷ IT energy over a period (ISO/IEC 30134); here a labelled instantaneous-power approximation; DCiE is its reciprocal (The Green Grid). Cost and emissions use factors you enter.">PUE = قدرة المنشأة الكلية ÷ قدرة IT (تعريف ISO/IEC 30134)، وDCiE مقلوبها. الكلفة والانبعاثات بعوامل تدخلها أنت.</p>
+<div class="grid">
+<div class="field"><label for="itKw" data-ar="قدرة IT ‏(kW)" data-en="IT power (kW)">قدرة IT ‏(kW)</label><input id="itKw" type="number" step="any" value="500"></div>
+<div class="field"><label for="coolKw" data-ar="قدرة التبريد (kW)" data-en="Cooling power (kW)">قدرة التبريد (kW)</label><input id="coolKw" type="number" step="any" value="150"></div>
+<div class="field"><label for="distKw" data-ar="خسائر التوزيع وUPS ‏(kW)" data-en="Distribution &amp; UPS losses (kW)">خسائر التوزيع وUPS ‏(kW)</label><input id="distKw" type="number" step="any" value="40"></div>
+<div class="field"><label for="otherKw" data-ar="إضاءة وأخرى (kW)" data-en="Lighting &amp; other (kW)">إضاءة وأخرى (kW)</label><input id="otherKw" type="number" step="any" value="10"></div>
+<div class="field"><label for="price" data-ar="سعر الكهرباء (عملة/kWh)" data-en="Electricity price (currency/kWh)">سعر الكهرباء (عملة/kWh)</label><input id="price" type="number" step="any" value="0.12"></div>
+<div class="field"><label for="ef" data-ar="عامل الانبعاث (kgCO₂/kWh)" data-en="Emission factor (kgCO₂/kWh)">عامل الانبعاث (kgCO₂/kWh)</label><input id="ef" type="number" step="any" value="0.5"></div>
+<div class="field"><label for="hoursY" data-ar="ساعات التشغيل سنوياً (h)" data-en="Operating hours per year (h)">ساعات التشغيل سنوياً (h)</label><input id="hoursY" type="number" step="any" value="8760"></div>
+</div>
+<div class="msg" role="alert" id="pueMsg"></div><div class="out" id="pueOut"></div>
+</section>
+
+<section class="card" id="cooling">
+<h2 data-ar="2) التبريد وتدفق الهواء ووحدات CRAH" data-en="2) Cooling, airflow &amp; CRAH units">2) التبريد وتدفق الهواء ووحدات CRAH</h2>
+<p data-ar="كل قدرة IT تتحول حرارة تقريباً. الحمل الحراري = حرارة IT + حرارة خسائر UPS. CFM من العلاقة الحسّاسة Q(Btu/h)=1.08·CFM·ΔT(°F) — تقريب هواء قياسي موسوم، ليس تصميم HVAC. إرشادات ASHRAE TC 9.9 الحرارية مرجع تعليمي فقط." data-en="Essentially all IT power becomes heat. Heat load = IT heat + UPS loss heat. CFM from the sensible-heat relation Q(Btu/h)=1.08·CFM·ΔT(°F) — a labelled standard-air approximation, not an HVAC design. ASHRAE TC 9.9 thermal guidelines are an educational reference only.">كل قدرة IT تتحول حرارة تقريباً. الحمل الحراري = حرارة IT + حرارة خسائر UPS. CFM من العلاقة الحسّاسة Q(Btu/h)=1.08·CFM·ΔT(°F) — تقريب هواء قياسي موسوم، ليس تصميم HVAC. نطاقات ASHRAE TC 9.9 مرجعية تعليمية فقط.</p>
+<div class="grid">
+<div class="field"><label for="heatIt" data-ar="حرارة IT ‏(kW)" data-en="IT heat (kW)">حرارة IT ‏(kW)</label><input id="heatIt" type="number" step="any" value="500"></div>
+<div class="field"><label for="upsHeat" data-ar="حرارة خسائر UPS ‏(kW)" data-en="UPS loss heat (kW)">حرارة خسائر UPS ‏(kW)</label><input id="upsHeat" type="number" step="any" value="25"></div>
+<div class="field"><label for="dTC" data-ar="فرق حرارة الهواء ΔT ‏(°C)" data-en="Air temperature rise ΔT (°C)">فرق حرارة الهواء ΔT ‏(°C)</label><input id="dTC" type="number" step="any" value="11"></div>
+<div class="field"><label for="crahCap" data-ar="سعة وحدة CRAH ‏(kW)" data-en="CRAH unit capacity (kW)">سعة وحدة CRAH ‏(kW)</label><input id="crahCap" type="number" step="any" value="100"></div>
+<div class="field"><label for="spare" data-ar="وحدات احتياطية إضافية (N+x)" data-en="Extra spare units (N+x)">وحدات احتياطية إضافية (N+x)</label><input id="spare" type="number" step="1" value="1"></div>
+</div>
+<div class="msg" role="alert" id="coolMsg"></div><div class="out" id="coolOut"></div>
+</section>
+
+<section class="card" id="racks">
+<h2 data-ar="3) كثافة الراكات والسعة والنمو" data-en="3) Rack density, capacity &amp; growth">3) كثافة الراكات والسعة والنمو</h2>
+<p data-ar="سنوات الامتلاء بنمو أسي: t = ln(السعة/الحالي) ÷ ln(1+النمو). تحذير الكثافة العالية عتبة تعليمية موسومة، ليست معياراً." data-en="Years to full under exponential growth: t = ln(capacity/current) ÷ ln(1+growth). The high-density warning is a labelled educational threshold, not a standard.">سنوات الامتلاء بنمو أسي: t = ln(السعة/الحالي) ÷ ln(1+النمو). تحذير الكثافة العالية عتبة تعليمية موسومة، ليست معياراً.</p>
+<div class="grid">
+<div class="field"><label for="racksN" data-ar="عدد الراكات" data-en="Number of racks">عدد الراكات</label><input id="racksN" type="number" step="1" value="100"></div>
+<div class="field"><label for="kwRack" data-ar="قدرة الراك (kW/rack)" data-en="Power per rack (kW/rack)">قدرة الراك (kW/rack)</label><input id="kwRack" type="number" step="any" value="5"></div>
+<div class="field"><label for="area" data-ar="مساحة القاعة (m²)" data-en="Hall area (m²)">مساحة القاعة (m²)</label><input id="area" type="number" step="any" value="500"></div>
+<div class="field"><label for="capKw" data-ar="سعة IT التصميمية (kW)" data-en="Design IT capacity (kW)">سعة IT التصميمية (kW)</label><input id="capKw" type="number" step="any" value="800"></div>
+<div class="field"><label for="growth" data-ar="نمو الحمل السنوي (%)" data-en="Annual load growth (%)">نمو الحمل السنوي (%)</label><input id="growth" type="number" step="any" value="10"></div>
+</div>
+<div class="msg" role="alert" id="rackMsg"></div><div class="out" id="rackOut"></div>
+</section>
+
+<section class="card" id="ups">
+<h2 data-ar="4) UPS والبطارية وزمن التشغيل" data-en="4) UPS, battery &amp; runtime">4) UPS والبطارية وزمن التشغيل</h2>
+<p data-ar="زمن التشغيل بطريقة الطاقة المبسطة موسومة: طاقة قابلة للاستخدام ÷ الحمل — ليست منحنى تفريغ مصنّع ولا تشمل تقادم البطارية أو الحرارة." data-en="Runtime by the labelled simplified energy method: usable energy ÷ load — not a manufacturer discharge curve; battery ageing and temperature are not modelled.">زمن التشغيل بطريقة الطاقة المبسطة موسومة: طاقة قابلة للاستخدام ÷ الحمل — ليست منحنى تفريغ مصنّع ولا تشمل تقادم البطارية أو الحرارة.</p>
+<div class="grid">
+<div class="field"><label for="upsLoad" data-ar="حمل UPS ‏(kW)" data-en="UPS load (kW)">حمل UPS ‏(kW)</label><input id="upsLoad" type="number" step="any" value="500"></div>
+<div class="field"><label for="pf" data-ar="عامل القدرة pf" data-en="Power factor pf">عامل القدرة pf</label><input id="pf" type="number" step="any" value="0.95"></div>
+<div class="field"><label for="upsEff" data-ar="كفاءة UPS ‏(%)" data-en="UPS efficiency (%)">كفاءة UPS ‏(%)</label><input id="upsEff" type="number" step="any" value="96"></div>
+<div class="field"><label for="ah" data-ar="سعة السلسلة (Ah)" data-en="String capacity (Ah)">سعة السلسلة (Ah)</label><input id="ah" type="number" step="any" value="200"></div>
+<div class="field"><label for="volt" data-ar="جهد السلسلة (V)" data-en="String voltage (V)">جهد السلسلة (V)</label><input id="volt" type="number" step="any" value="480"></div>
+<div class="field"><label for="strings" data-ar="عدد السلاسل المتوازية" data-en="Parallel strings">عدد السلاسل المتوازية</label><input id="strings" type="number" step="1" value="2"></div>
+<div class="field"><label for="dod" data-ar="عمق التفريغ DoD ‏(%)" data-en="Depth of discharge DoD (%)">عمق التفريغ DoD ‏(%)</label><input id="dod" type="number" step="any" value="80"></div>
+<div class="field"><label for="battEff" data-ar="كفاءة البطارية/العاكس (%)" data-en="Battery/inverter efficiency (%)">كفاءة البطارية/العاكس (%)</label><input id="battEff" type="number" step="any" value="95"></div>
+<div class="field"><label for="targetH" data-ar="زمن تشغيل هدف (h)" data-en="Target runtime (h)">زمن تشغيل هدف (h)</label><input id="targetH" type="number" step="any" value="0.5"></div>
+</div>
+<div class="msg" role="alert" id="upsMsg"></div><div class="out" id="upsOut"></div>
+</section>
+
+<section class="card" id="gen">
+<h2 data-ar="5) المولّد والوقود والاستقلالية" data-en="5) Generator, fuel &amp; autonomy">5) المولّد والوقود والاستقلالية</h2>
+<p data-ar="تخفيض السعة (derating) للحرارة/الارتفاع مبسّط موسوم بمعاملات تدخلها أنت — منحنيات المصنّع الحقيقية تختلف. استهلاك الوقود قيمة تدخلها عند الحمل الفعلي." data-en="Temperature/altitude derating is a labelled simplification with coefficients you enter — real manufacturer curves differ. Fuel consumption is a value you enter at the actual load.">تخفيض السعة (derating) للحرارة/الارتفاع مبسّط موسوم بمعاملات تدخلها أنت — منحنيات المصنّع الحقيقية تختلف. استهلاك الوقود قيمة تدخلها عند الحمل الفعلي.</p>
+<div class="grid">
+<div class="field"><label for="genLoad" data-ar="حمل المولّد (kW)" data-en="Generator load (kW)">حمل المولّد (kW)</label><input id="genLoad" type="number" step="any" value="500"></div>
+<div class="field"><label for="genPf" data-ar="عامل قدرة الحمل" data-en="Load power factor">عامل قدرة الحمل</label><input id="genPf" type="number" step="any" value="0.9"></div>
+<div class="field"><label for="margin" data-ar="هامش تحجيم (%)" data-en="Sizing margin (%)">هامش تحجيم (%)</label><input id="margin" type="number" step="any" value="25"></div>
+<div class="field"><label for="derateT" data-ar="تخفيض حرارة (%)" data-en="Temperature derating (%)">تخفيض حرارة (%)</label><input id="derateT" type="number" step="any" value="5"></div>
+<div class="field"><label for="derateA" data-ar="تخفيض ارتفاع (%)" data-en="Altitude derating (%)">تخفيض ارتفاع (%)</label><input id="derateA" type="number" step="any" value="5"></div>
+<div class="field"><label for="fuelRate" data-ar="استهلاك الوقود عند الحمل (L/h)" data-en="Fuel use at load (L/h)">استهلاك الوقود عند الحمل (L/h)</label><input id="fuelRate" type="number" step="any" value="140"></div>
+<div class="field"><label for="tank" data-ar="سعة الخزان القابلة للاستخدام (L)" data-en="Usable tank volume (L)">سعة الخزان القابلة للاستخدام (L)</label><input id="tank" type="number" step="any" value="2000"></div>
+<div class="field"><label for="autonomy" data-ar="استقلالية هدف (h)" data-en="Target autonomy (h)">استقلالية هدف (h)</label><input id="autonomy" type="number" step="any" value="24"></div>
+</div>
+<div class="msg" role="alert" id="genMsg"></div><div class="out" id="genOut"></div>
+</section>
+
+<section class="card" id="avail">
+<h2 data-ar="6) التوفر والتكرار وSLA" data-en="6) Availability, redundancy &amp; SLA">6) التوفر والتكرار وSLA</h2>
+<p data-ar="توفر الوحدة A = MTBF/(MTBF+MTTR) بافتراض أعطال مستقلة وإصلاح مستقل — نموذج تعليمي، ليس اعتماد Tier ‏(Uptime) ولا Rated ‏(TIA-942) — مرجع تعليمي فقط. k-of-n بحدود ثنائية دقيقة." data-en="Unit availability A = MTBF/(MTBF+MTTR) assuming independent failures and repair — an educational model, not a Tier (Uptime) or Rated (TIA-942) certification — educational references only. k-of-n uses exact binomial terms.">توفر الوحدة A = MTBF/(MTBF+MTTR) بافتراض أعطال مستقلة وإصلاح مستقل — نموذج تعليمي، ليس اعتماد Tier ‏(TIA-942/Uptime مرجع تعليمي فقط). k-of-n بحدود ثنائية دقيقة.</p>
+<div class="grid">
+<div class="field"><label for="mtbf" data-ar="MTBF ‏(h)" data-en="MTBF (h)">MTBF ‏(h)</label><input id="mtbf" type="number" step="any" value="50000"></div>
+<div class="field"><label for="mttr" data-ar="MTTR ‏(h)" data-en="MTTR (h)">MTTR ‏(h)</label><input id="mttr" type="number" step="any" value="4"></div>
+<div class="field"><label for="seriesN" data-ar="وحدات على التوالي (سلسلة)" data-en="Units in series">وحدات على التوالي (سلسلة)</label><input id="seriesN" type="number" step="1" value="3"></div>
+<div class="field"><label for="parallelN" data-ar="وحدات متوازية (أي واحدة تكفي)" data-en="Parallel units (any one suffices)">وحدات متوازية (أي واحدة تكفي)</label><input id="parallelN" type="number" step="1" value="2"></div>
+<div class="field"><label for="kK" data-ar="k في k-of-n" data-en="k in k-of-n">k في k-of-n</label><input id="kK" type="number" step="1" value="2"></div>
+<div class="field"><label for="nN" data-ar="n في k-of-n" data-en="n in k-of-n">n في k-of-n</label><input id="nN" type="number" step="1" value="3"></div>
+</div>
+<div class="msg" role="alert" id="availMsg"></div><div class="out" id="availOut"></div>
+<canvas class="chart" id="availChart" role="img" aria-label="Availability chart"></canvas>
+</section>
+
+<section class="card" id="sustain">
+<h2 data-ar="7) الماء والكربون والاستدامة" data-en="7) Water, carbon &amp; sustainability">7) الماء والكربون والاستدامة</h2>
+<p data-ar="WUE = ماء سنوي (L) ÷ طاقة IT سنوية (kWh)، CUE = انبعاثات المنشأة ÷ طاقة IT ‏(kgCO₂/kWh) من قسم PUE، ERF هنا معرّف مبسّط موسوم: حرارة مستردة ÷ قدرة المنشأة." data-en="WUE = annual water (L) ÷ annual IT energy (kWh); CUE = facility emissions ÷ IT energy (kgCO₂/kWh) from the PUE section; ERF here is a labelled simplified definition: recovered heat ÷ facility power.">WUE = ماء سنوي (L) ÷ طاقة IT سنوية (kWh)، CUE = انبعاثات المنشأة ÷ طاقة IT ‏(kgCO₂/kWh) من قسم PUE، ERF هنا معرّف مبسّط موسوم: حرارة مستردة ÷ قدرة المنشأة.</p>
+<div class="grid">
+<div class="field"><label for="waterL" data-ar="استهلاك الماء السنوي (L)" data-en="Annual water use (L)">استهلاك الماء السنوي (L)</label><input id="waterL" type="number" step="any" value="5000000"></div>
+<div class="field"><label for="renewable" data-ar="كسر الطاقة المتجددة (%)" data-en="Renewable energy fraction (%)">كسر الطاقة المتجددة (%)</label><input id="renewable" type="number" step="any" value="40"></div>
+<div class="field"><label for="recovered" data-ar="حرارة مستردة مفيدة (kW)" data-en="Useful recovered heat (kW)">حرارة مستردة مفيدة (kW)</label><input id="recovered" type="number" step="any" value="50"></div>
+<div class="field"><label for="targetPue" data-ar="PUE هدف للتحسين" data-en="Target PUE for improvement">PUE هدف للتحسين</label><input id="targetPue" type="number" step="any" value="1.3"></div>
+</div>
+<div class="msg" role="alert" id="susMsg"></div><div class="out" id="susOut"></div>
+</section>
+
+<section class="card" id="csv">
+<h2 data-ar="8) سجل قدرة CSV صارم" data-en="8) Strict power-log CSV">8) سجل قدرة CSV صارم</h2>
+<p data-ar="الأعمدة فقط: timestamp,it_kw,facility_kw — تحقق صارم بلا تطبيع صامت: تُرفض الأرقام غير الصالحة والسالبة وfacility&lt;it والطوابع المكررة أو غير المرتبة والخلايا الطويلة والصفوف الناقصة، برقم السطر. الطاقة بتكامل شبه منحرف عبر الطوابع، وPUE موزون بالطاقة." data-en="Columns only: timestamp,it_kw,facility_kw — strict validation with no silent normalization: invalid or negative numbers, facility&lt;it, duplicate or out-of-order timestamps, over-long cells and incomplete rows are rejected with line numbers. Energy by trapezoidal integration over timestamps; PUE is energy-weighted.">الأعمدة فقط: timestamp,it_kw,facility_kw — تحقق صارم بلا تطبيع صامت: تُرفض الأرقام غير الصالحة والسالبة وfacility&lt;it والطوابع المكررة أو غير المرتبة والخلايا الطويلة والصفوف الناقصة، برقم السطر. الطاقة بتكامل شبه منحرف عبر الطوابع، وPUE موزون بالطاقة.</p>
+<label for="csvText" data-ar="بيانات CSV" data-en="CSV data">بيانات CSV</label>
+<textarea id="csvText" spellcheck="false"></textarea>
+<div class="row">
+<button class="btn ghost" id="sampleBtn" type="button" data-ar="تحميل العيّنة الاصطناعية الموسومة" data-en="Load labelled synthetic sample">تحميل العيّنة الاصطناعية الموسومة</button>
+<button class="btn ghost" id="downloadSampleBtn" type="button" data-ar="تنزيل العيّنة CSV" data-en="Download sample CSV">تنزيل العيّنة CSV</button>
+<label class="btn ghost" for="csvFile" tabindex="0" id="csvFileLabel" data-ar="استيراد ملف CSV" data-en="Import CSV file">استيراد ملف CSV</label>
+<input id="csvFile" type="file" accept=".csv,text/csv" hidden>
+</div>
+<div class="msg" role="alert" id="csvMsg"></div><div class="out" id="csvOut"></div>
+<canvas class="chart" id="csvChart" role="img" aria-label="Power log chart"></canvas>
+</section>
+
+<section class="card" id="equations">
+<h2 data-ar="المعادلات والمراجع وحدود النموذج" data-en="Equations, references &amp; model limits">المعادلات والمراجع وحدود النموذج</h2>
+<div class="eq">PUE = facility_kW / IT_kW ; DCiE = 1/PUE
+tons = kW / 3.517 ; Q(Btu/h) = kW × 3412.14 ; CFM = Q / (1.08 × ΔT_F) ; ΔT_F = ΔT_C × 1.8
+CRAH_required = ceil(heat_kW / unit_kW) ; total = required + spare
+years_to_full = ln(capacity/current) / ln(1+growth)
+UPS_kVA = kW/pf ; usable_kWh = Ah×V×strings×DoD×eff/1000 ; runtime_h = usable_kWh/load_kW
+Ah_required = load_kW×target_h×1000 / (V×strings×DoD×eff)
+gen_kVA = load_kW/pf × (1+margin) / ((1−derateT)(1−derateA))
+A = MTBF/(MTBF+MTTR) ; series = A^n ; parallel = 1−(1−A)^n ; k-of-n = Σ C(n,i) A^i (1−A)^(n−i), i=k..n
+downtime_min/year = (1−A) × 525600
+WUE = water_L_year / IT_kWh_year ; CUE = kgCO2_year / IT_kWh_year ; ERF(simplified) = recovered_kW / facility_kW
+CSV energy: E = Σ (P_i+P_{i+1})/2 × Δt_h ; PUE_energy = E_facility / E_IT</div>
+<p data-ar="مراجع تعليمية: ISO/IEC 30134 (مؤشرات PUE/WUE/CUE)، ASHRAE TC 9.9 (إرشادات حرارية لمراكز البيانات)، TIA-942 وUptime Institute (مفاهيم التكرار — تعليمي فقط، ليس اعتماد Tier). حدود: لا نمذجة CFD ولا توزيع هواء، لا منحنيات تفريغ بطارية مصنّع، لا منحنيات تخفيض مولّد مصنّع، التوفر بافتراض استقلال الأعطال، وكل النماذج المبسطة موسومة في مكانها. تعليمي فقط — ليس تصميم منشأة حرجة ولا بديل مهندس مؤهل." data-en="Educational references: ISO/IEC 30134 (PUE/WUE/CUE indicators), ASHRAE TC 9.9 (data-center thermal guidelines), TIA-942 and the Uptime Institute (redundancy concepts — educational only, not a Tier certification). Limits: no CFD or airflow distribution modelling, no manufacturer battery discharge curves, no manufacturer generator derating curves, availability assumes independent failures, and every simplified model is labelled in place. Educational only — not a critical-facility design and no substitute for a qualified engineer.">مراجع تعليمية: ISO/IEC 30134 (مؤشرات PUE/WUE/CUE)، ASHRAE TC 9.9 (إرشادات حرارية لمراكز البيانات)، TIA-942 وUptime Institute (مفاهيم التكرار — تعليمي فقط، ليس اعتماد Tier). حدود: لا نمذجة CFD ولا توزيع هواء، لا منحنيات تفريغ بطارية مصنّع، لا منحنيات تخفيض مولّد مصنّع، التوفر بافتراض استقلال الأعطال، وكل النماذج المبسطة موسومة في مكانها. تعليمي فقط — ليس تصميم منشأة حرجة ولا بديل مهندس مؤهل.</p>
+</section>
+
+<footer>
+<h2 data-ar="تواصل" data-en="Contact">تواصل</h2>
+<p><span data-ar="المطور مرتضى / Developer Mortada · Developer: MURTAZA" data-en="Developer Mortada / المطور مرتضى · Developer: MURTAZA">المطور مرتضى / Developer Mortada · Developer: MURTAZA</span><br>
+📸 <a href="https://instagram.com/hd34">Instagram @hd34</a><br>
+📞 <a href="tel:+17633422732">+17633422732</a> · <a href="tel:+447576061496">+447576061496</a><br>
+🏛 <a href="https://murtaza-omr.github.io/murtaza-engineering-labs/" data-ar="المنصة الموحدة" data-en="Unified labs platform">المنصة الموحدة</a> · 🌐 <a href="https://murtaza-omr.github.io/" data-ar="منصة المطور مرتضى" data-en="Mortada Platform">منصة المطور مرتضى</a></p>
+<p data-ar="© صابونة AI والمطور مرتضى — تعليمي فقط." data-en="© Sabouna AI &amp; Developer Mortada — educational only.">© صابونة AI والمطور مرتضى — تعليمي فقط.</p>
+</footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel"><span class="eye e1"></span><span class="eye e2"></span></button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+<div style="display:flex;justify-content:space-between;align-items:center"><strong data-ar="صابونة AI 🔴" data-en="Sabouna AI 🔴">صابونة AI 🔴</strong><button class="chip" id="sabClose" type="button" aria-label="Close">✕</button></div>
+<div id="sabMsgs" aria-live="polite"></div>
+<div class="chips" id="sabChips"></div>
+<form id="sabForm"><input id="sabInput" autocomplete="off" maxlength="500" aria-label="Sabouna AI"><button class="btn" type="submit" data-ar="إرسال" data-en="Send">إرسال</button></form>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let lang="ar";
+const T=(ar,en)=>lang==="ar"?ar:en;
+let edited=false,csvSource="synthetic_sample",csvEdited=false;const editedSections={};
+const state={};
+function fmt(x,d){if(x===null||x===undefined||!isFinite(x))return"—";if(d===undefined)d=Math.abs(x)>=1000?0:Math.abs(x)>=100?1:Math.abs(x)>=10?2:3;return Number(x).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});}
+function num(id){const v=$(id).value.trim();if(v===""||v.length>32)return NaN;if(!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(v))return NaN;const n=Number(v);return (isFinite(n)&&Math.abs(n)<=1e12)?n:NaN;}
+function intNum(id){const n=num(id);return Number.isInteger(n)?n:NaN;}
+function bad(msgId,ar,en){$(msgId).textContent=T(ar,en);const out=$(msgId.replace(/Msg$/,"Out"));if(out)out.innerHTML="";return null;}
+function esc(x){return String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function ok(msgId){$(msgId).textContent="";}
+function table(rows){return "<table>"+rows.map(r=>"<tr><th scope=\"row\">"+r[0]+"</th><td>"+r[1]+"</td></tr>").join("")+"</table>";}
+function logEvent(ar,en){const el=$("eventLog");const d=document.createElement("div");d.textContent=new Date().toLocaleTimeString()+" — "+T(ar,en);el.prepend(d);while(el.children.length>30)el.lastChild.remove();}
+
+function calcPue(){
+ const it=num("itKw"),cool=num("coolKw"),dist=num("distKw"),other=num("otherKw"),price=num("price"),ef=num("ef"),hrs=num("hoursY");
+ if([it,cool,dist,other,price,ef,hrs].some(isNaN)||it<=0||cool<0||dist<0||other<0||price<0||ef<0||hrs<=0||hrs>8784)return bad("pueMsg","مدخلات غير صالحة: IT>0، البقية ≥0، الساعات 0–8784.","Invalid inputs: IT>0, others ≥0, hours 0–8784.");
+ ok("pueMsg");
+ const fac=it+cool+dist+other,pue=fac/it,dc=1/pue,facMwh=fac*hrs/1000,itMwh=it*hrs/1000,cost=fac*hrs*price,co2t=fac*hrs*ef/1000;
+ const r={it,cool,dist,other,price,ef,hrs,fac,pue,dc,facMwh,itMwh,cost,co2t,overhead:fac-it};
+ $("pueOut").innerHTML=table([
+  [T("قدرة المنشأة الكلية","Total facility power"),fmt(fac,1)+" kW"],
+  ["PUE",fmt(pue,3)],[ "DCiE",fmt(dc*100,2)+" %"],
+  [T("عبء إضافي فوق IT","Overhead above IT"),fmt(r.overhead,1)+" kW ("+fmt(r.overhead/fac*100,1)+" %)"],
+  [T("طاقة المنشأة السنوية","Annual facility energy"),fmt(facMwh,1)+" MWh"],
+  [T("طاقة IT السنوية","Annual IT energy"),fmt(itMwh,1)+" MWh"],
+  [T("الكلفة السنوية","Annual cost"),fmt(cost,0)],
+  [T("الانبعاثات السنوية","Annual emissions"),fmt(co2t,1)+" tCO₂"]]);
+ return r;
+}
+function calcCool(){
+ const heatIt=num("heatIt"),upsHeat=num("upsHeat"),dTC=num("dTC"),cap=num("crahCap"),spare=intNum("spare");
+ if([heatIt,upsHeat,dTC,cap,spare].some(isNaN)||heatIt<0||upsHeat<0||heatIt+upsHeat<=0||dTC<0.1||cap<0.1||spare<0||spare>20)return bad("coolMsg","مدخلات غير صالحة: حمل حراري>0، ΔT≥0.1، سعة≥0.1، احتياطي صحيح 0–20.","Invalid inputs: heat load>0, ΔT≥0.1, capacity≥0.1, spare integer 0–20.");
+ ok("coolMsg");
+ const heat=heatIt+upsHeat,tons=heat/3.517,btu=heat*3412.141633,dTF=dTC*1.8,cfm=btu/(1.08*dTF),m3s=cfm*0.000471947;
+ const req=Math.ceil(heat/cap),total=req+spare,utilNormal=heat/(total*cap)*100;
+ const utilFail=total>1?heat/((total-1)*cap)*100:null;
+ const r={heatIt,upsHeat,dTC,cap,spare,heat,tons,btu,dTF,cfm,m3s,req,total,utilNormal,utilFail};
+ $("coolOut").innerHTML=table([
+  [T("الحمل الحراري الكلي","Total heat load"),fmt(heat,1)+" kW"],
+  [T("طن تبريد","Refrigeration tons"),fmt(tons,2)+" "+T("طن","tons")],
+  [T("حرارة (Btu/h)","Heat (Btu/h)"),fmt(btu,0)+" Btu/h"],
+  ["ΔT",fmt(dTC,2)+" °C = "+fmt(dTF,2)+" °F"],
+  [T("تدفق هواء مطلوب","Required airflow"),fmt(cfm,0)+" CFM ("+fmt(m3s,2)+" m³/s)"],
+  [T("وحدات CRAH مطلوبة N","CRAH units required N"),fmt(req,0)],
+  [T("المجموع مع الاحتياطي","Total with spare"),fmt(total,0)+" (N+"+spare+")"],
+  [T("استغلال طبيعي","Normal utilization"),fmt(utilNormal,1)+" %"],
+  [T("استغلال عند فشل وحدة واحدة","Utilization with one unit failed"),utilFail===null?T("⚠ لا سعة متبقية عند الفشل","⚠ no capacity remains on failure"):fmt(utilFail,1)+" %"+(utilFail>100?T(" ⚠ فوق السعة"," ⚠ over capacity"):"")]]);
+ return r;
+}
+function calcRacks(){
+ const n=intNum("racksN"),kw=num("kwRack"),area=num("area"),cap=num("capKw"),growth=num("growth");
+ if([n,kw,area,cap,growth].some(isNaN)||n<=0||n>1000000||kw<=0||area<=0||cap<=0||growth<0||growth>200)return bad("rackMsg","مدخلات غير صالحة: راكات صحيحة>0، قدرة/مساحة/سعة>0، نمو 0–200%.","Invalid inputs: racks integer>0, power/area/capacity>0, growth 0–200%.");
+ ok("rackMsg");
+ const total=n*kw,wm2=total*1000/area,remain=cap-total,util=total/cap*100;
+ let years=null;
+ if(total>=cap)years=0;else if(growth>0)years=Math.log(cap/total)/Math.log(1+growth/100);
+ const r={n,kw,area,cap,growth,total,wm2,remain,util,years};
+ $("rackOut").innerHTML=table([
+  [T("حمل IT الكلي","Total IT load"),fmt(total,1)+" kW"],
+  [T("كثافة مساحية","Areal density"),fmt(wm2,0)+" W/m²"],
+  [T("استغلال السعة","Capacity utilization"),fmt(util,1)+" %"],
+  [T("سعة متبقية","Remaining capacity"),fmt(remain,1)+" kW"],
+  [T("راكات إضافية بنفس الكثافة","Extra racks at same density"),remain>0?fmt(Math.floor(remain/kw),0):"0"],
+  [T("سنوات حتى الامتلاء (نمو أسي)","Years to full (exponential growth)"),years===null?T("لا امتلاء بلا نمو","Never fills with zero growth"):fmt(years,2)+" "+T("سنة","years")],
+  [T("تنبيه كثافة (عتبة تعليمية موسومة)","Density note (labelled educational threshold)"),kw>10?T("⚠ كثافة راك عالية >10 kW — راجع التبريد تعليمياً","⚠ High rack density >10 kW — review cooling (educational)"):T("ضمن نطاق تعليمي شائع ≤10 kW/rack","Within a common educational range ≤10 kW/rack")]]);
+ return r;
+}
+function calcUps(){
+ const load=num("upsLoad"),pf=num("pf"),eff=num("upsEff"),ah=num("ah"),volt=num("volt"),strings=intNum("strings"),dod=num("dod"),beff=num("battEff"),target=num("targetH");
+ if([load,pf,eff,ah,volt,strings,dod,beff,target].some(isNaN)||load<=0||pf<0.05||pf>1||eff<=0||eff>100||ah<=0||volt<=0||strings<=0||strings>1000||dod<=0||dod>100||beff<=0||beff>100||target<=0)
+  return bad("upsMsg","مدخلات غير صالحة: حمل/Ah/جهد/هدف>0، pf ‏0.05–1، كفاءات وDoD ‏0–100%، سلاسل صحيحة>0.","Invalid inputs: load/Ah/voltage/target>0, pf 0.05–1, efficiencies and DoD 0–100%, strings integer>0.");
+ ok("upsMsg");
+ const kva=load/pf,input=load/(eff/100),loss=input-load,usable=ah*volt*strings*(dod/100)*(beff/100)/1000;
+ const runtimeH=usable/load,ahReq=load*target*1000/(volt*strings*(dod/100)*(beff/100));
+ const r={load,pf,eff,ah,volt,strings,dod,beff,target,kva,input,loss,usable,runtimeH,ahReq};
+ $("upsOut").innerHTML=table([
+  [T("سعة UPS الظاهرية","UPS apparent power"),fmt(kva,1)+" kVA"],
+  [T("قدرة دخل UPS","UPS input power"),fmt(input,1)+" kW"],
+  [T("خسائر UPS = حرارة","UPS losses = heat"),fmt(loss,2)+" kW"],
+  [T("طاقة بطارية قابلة للاستخدام (مبسطة موسومة)","Usable battery energy (labelled simplified)"),fmt(usable,2)+" kWh"],
+  [T("زمن التشغيل (طاقة مبسطة)","Runtime (simplified energy)"),fmt(runtimeH,3)+" h = "+fmt(runtimeH*60,1)+" "+T("دقيقة","min")],
+  [T("Ah مطلوب لكل سلسلة لزمن الهدف","Ah required per string for target runtime"),fmt(ahReq,1)+" Ah"],
+  [T("المكافئ الكلي لكل السلاسل","Total equivalent across strings"),fmt(ahReq*strings,1)+" Ah"]]);
+ return r;
+}
+function calcGen(){
+ const load=num("genLoad"),pf=num("genPf"),margin=num("margin"),dT=num("derateT"),dA=num("derateA"),fuel=num("fuelRate"),tank=num("tank"),aut=num("autonomy");
+ if([load,pf,margin,dT,dA,fuel,tank,aut].some(isNaN)||load<=0||pf<0.05||pf>1||margin<0||margin>300||dT<0||dT>=100||dA<0||dA>=100||fuel<=0||tank<0||aut<=0)
+  return bad("genMsg","مدخلات غير صالحة: حمل/وقود/استقلالية>0، pf ‏0.05–1، هامش 0–300%، تخفيض 0–<100%، خزان ≥0.","Invalid inputs: load/fuel/autonomy>0, pf 0.05–1, margin 0–300%, derating 0–<100%, tank ≥0.");
+ ok("genMsg");
+ const kva=load/pf*(1+margin/100)/((1-dT/100)*(1-dA/100)),tankH=tank/fuel,fuelNeed=fuel*aut;
+ const r={load,pf,margin,dT,dA,fuel,tank,aut,kva,tankH,fuelNeed,short:Math.max(0,fuelNeed-tank)};
+ $("genOut").innerHTML=table([
+  [T("سعة مولّد مطلوبة (تخفيض مبسّط موسوم)","Required generator size (labelled simplified derating)"),fmt(kva,1)+" kVA"],
+  [T("زمن تشغيل الخزان","Tank runtime"),fmt(tankH,2)+" h"],
+  [T("وقود لاستقلالية الهدف","Fuel for target autonomy"),fmt(fuelNeed,0)+" L"],
+  [T("عجز وقود مقابل الخزان","Fuel shortfall vs tank"),fmt(r.short,0)+" L"]]);
+ return r;
+}
+function binom(n,k){if(k<0||k>n)return 0;let c=1;for(let i=0;i<k;i++)c=c*(n-i)/(i+1);return c;}
+function calcAvail(){
+ const mtbf=num("mtbf"),mttr=num("mttr"),sn=intNum("seriesN"),pn=intNum("parallelN"),k=intNum("kK"),n=intNum("nN");
+ if([mtbf,mttr,sn,pn,k,n].some(isNaN)||mtbf<=0||mttr<0||sn<1||sn>50||pn<1||pn>50||n<1||n>50||k<1||k>n)
+  return bad("availMsg","مدخلات غير صالحة: MTBF>0، MTTR≥0، أعداد صحيحة 1–50، و1≤k≤n.","Invalid inputs: MTBF>0, MTTR≥0, integers 1–50, and 1≤k≤n.");
+ ok("availMsg");
+ const A=mtbf/(mtbf+mttr),series=Math.pow(A,sn),parallel=1-Math.pow(1-A,pn);
+ let kn=0;for(let i=k;i<=n;i++)kn+=binom(n,i)*Math.pow(A,i)*Math.pow(1-A,n-i);
+ const down=a=>(1-a)*525600;
+ const r={mtbf,mttr,sn,pn,k,n,A,series,parallel,kn,downA:down(A)};
+ const sla=[99.9,99.95,99.99].map(s=>[ "SLA "+s+" %",fmt((1-s/100)*525600,2)+" "+T("دقيقة/سنة","min/year")]);
+ $("availOut").innerHTML=table([
+  [T("توفر الوحدة A","Unit availability A"),fmt(A*100,5)+" %"],
+  [T("توقف الوحدة","Unit downtime"),fmt(down(A),2)+" "+T("دقيقة/سنة","min/year")],
+  [T("سلسلة","Series")+" ("+sn+")",fmt(series*100,5)+" % · "+fmt(down(series),2)+" "+T("دقيقة/سنة","min/year")],
+  [T("توازي","Parallel")+" ("+pn+")",fmt(parallel*100,7)+" % · "+fmt(down(parallel),4)+" "+T("دقيقة/سنة","min/year")],
+  [k+"-of-"+n,fmt(kn*100,7)+" % · "+fmt(down(kn),4)+" "+T("دقيقة/سنة","min/year")],
+  ...sla]);
+ return r;
+}
+function calcSustain(pueR){
+ const water=num("waterL"),ren=num("renewable"),rec=num("recovered"),target=num("targetPue");
+ if([water,ren,rec,target].some(isNaN)||water<0||ren<0||ren>100||rec<0||target<1)
+  return bad("susMsg","مدخلات غير صالحة: ماء/حرارة ≥0، متجدد 0–100%، PUE هدف ≥1.","Invalid inputs: water/heat ≥0, renewable 0–100%, target PUE ≥1.");
+ if(!pueR)return bad("susMsg","أصلح قسم PUE أولاً — WUE/CUE يعتمدان عليه.","Fix the PUE section first — WUE/CUE depend on it.");
+ ok("susMsg");
+ const itKwh=pueR.itMwh*1000,wue=water/itKwh,cue=pueR.fac*pueR.hrs*pueR.ef/itKwh,erf=rec/pueR.fac*100;
+ const saveMwh=(pueR.pue-target)*pueR.itMwh,saveCost=saveMwh*1000*pueR.price,saveCo2=saveMwh*1000*pueR.ef/1000;
+ const r={water,ren,rec,target,wue,cue,erf,saveMwh,saveCost,saveCo2,renMwh:pueR.facMwh*ren/100};
+ $("susOut").innerHTML=table([
+  ["WUE",fmt(wue,3)+" L/kWh"],["CUE",fmt(cue,3)+" kgCO₂/kWh"],
+  [T("طاقة متجددة سنوية","Annual renewable energy"),fmt(r.renMwh,1)+" MWh ("+fmt(ren,1)+" %)"],
+  ["ERF "+T("(تعريف مبسّط موسوم)","(labelled simplified definition)"),fmt(erf,2)+" %"+(erf>100?T(" ⚠ يتجاوز 100% — الحرارة المستردة أكبر من قدرة المنشأة"," ⚠ exceeds 100% — recovered heat above facility power"):"")],
+  [T("ملاحظة CUE","CUE note"),T("عامل الانبعاث يُفترض صافياً بعد المتجدد","Emission factor assumed net of renewables")],
+  [T("توفير عند بلوغ PUE الهدف","Saving at target PUE"),fmt(saveMwh,1)+" MWh · "+fmt(saveCost,0)+" · "+fmt(saveCo2,1)+" tCO₂"+(saveMwh<0?T(" (الهدف أعلى من الحالي)"," (target above current)"):"")]]);
+ return r;
+}
+
+function sampleCsv(){
+ const it=[420,410,405,400,405,430,470,520,560,580,590,600,595,590,585,580,570,560,550,540,520,490,460,440,420];
+ let s="timestamp,it_kw,facility_kw\n";
+ it.forEach((v,i)=>{const d=new Date(Date.UTC(2026,11,30,0,0)+i*3600e3);const ts=d.toISOString().slice(0,16);const fac=Math.round((v*1.38+12)*10)/10;s+=ts+","+v+","+fac+"\n";});
+ return s;
+}
+function parseCsv(text){
+ if(text.length>400000)return{error:T("الملف كبير جداً (>400KB).","File too large (>400KB).")};
+ let t=text.replace(/^\uFEFF/,"");
+ const lines=t.split(/\r\n|\r|\n/);
+ while(lines.length&&lines[lines.length-1]==="")lines.pop();
+ if(lines.length<3)return{error:T("يلزم ترويسة وصفّا بيانات على الأقل.","Need a header and at least two data rows.")};
+ if(lines[0]!=="timestamp,it_kw,facility_kw")return{error:T("الترويسة يجب أن تكون بالضبط: timestamp,it_kw,facility_kw","Header must be exactly: timestamp,it_kw,facility_kw")};
+ if(lines.length-1>2000)return{error:T("الحد الأقصى 2000 صف.","Maximum 2000 rows.")};
+ const rows=[];let prev=null;
+ const numRe=/^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+ const tsRe=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
+ for(let i=1;i<lines.length;i++){
+  const ln=i+1,line=lines[i];
+  if(line==="")return{error:T("سطر فارغ في السطر ","Blank line at line ")+ln};
+  if(line.includes('"'))return{error:T("علامات اقتباس غير مقبولة في السطر ","Quotes not accepted at line ")+ln};
+  const c=line.split(",");
+  if(c.length!==3)return{error:T("يجب 3 خلايا بالضبط في السطر ","Exactly 3 cells required at line ")+ln};
+  for(const cell of c){if(cell.length>64)return{error:T("خلية طويلة جداً في السطر ","Cell too long at line ")+ln};if(cell!==cell.trim()||cell==="")return{error:T("خلية فارغة أو بمسافات في السطر ","Empty or padded cell at line ")+ln};}
+  if(!tsRe.test(c[0]))return{error:T("طابع زمني غير صالح في السطر ","Invalid timestamp at line ")+ln+T(" (الصيغة YYYY-MM-DDTHH:MM)"," (format YYYY-MM-DDTHH:MM)")};
+  const ms=Date.parse(c[0]+"Z");
+  if(!isFinite(ms))return{error:T("طابع زمني غير صالح في السطر ","Invalid timestamp at line ")+ln};
+  const d=new Date(ms);
+  if(d.toISOString().slice(0,16)!==c[0].slice(0,16))return{error:T("تاريخ غير موجود في السطر ","Non-existent date at line ")+ln};
+  if(prev!==null&&ms<=prev)return{error:T("طابع مكرر أو غير مرتب في السطر ","Duplicate or out-of-order timestamp at line ")+ln};
+  prev=ms;
+  if(!numRe.test(c[1])||!numRe.test(c[2]))return{error:T("رقم غير صالح أو سالب في السطر ","Invalid or negative number at line ")+ln};
+  const it=Number(c[1]),fac=Number(c[2]);
+  if(!isFinite(it)||!isFinite(fac)||it<=0||fac<=0)return{error:T("القدرات يجب أن تكون موجبة في السطر ","Powers must be positive at line ")+ln};
+  if(fac<it)return{error:T("facility_kw أصغر من it_kw في السطر ","facility_kw below it_kw at line ")+ln};
+  if(it>1e9||fac>1e9)return{error:T("قدرة غير معقولة (>1e9 kW) في السطر ","Unreasonable power (>1e9 kW) at line ")+ln};
+  rows.push({ts:c[0],ms,it,fac});
+ }
+ let eIt=0,eFac=0;
+ for(let i=0;i<rows.length-1;i++){const dt=(rows[i+1].ms-rows[i].ms)/3600e3;eIt+=(rows[i].it+rows[i+1].it)/2*dt;eFac+=(rows[i].fac+rows[i+1].fac)/2*dt;}
+ if(!isFinite(eIt)||!isFinite(eFac))return{error:T("طاقة غير منتهية — قيم مفرطة.","Non-finite energy — excessive values.")};
+ const dur=(rows[rows.length-1].ms-rows[0].ms)/3600e3;
+ const peakIt=Math.max(...rows.map(r=>r.it)),peakFac=Math.max(...rows.map(r=>r.fac));
+ const avgIt=eIt/dur,avgFac=eFac/dur;
+ return{rows,eIt,eFac,dur,peakIt,peakFac,avgIt,avgFac,pueE:eFac/eIt,loadFactor:avgIt/peakIt,
+  pueSimple:rows.reduce((s,r)=>s+r.fac/r.it,0)/rows.length};
+}
+function calcCsv(){
+ const res=parseCsv($("csvText").value);
+ if(res.error){$("csvMsg").textContent=res.error;$("csvOut").innerHTML="";drawCsv(null);return null;}
+ ok("csvMsg");
+ $("csvOut").innerHTML=table([
+  [T("صفوف","Rows"),fmt(res.rows.length,0)],
+  [T("المدة","Duration"),fmt(res.dur,2)+" h"],
+  [T("طاقة IT ‏(شبه منحرف)","IT energy (trapezoidal)"),fmt(res.eIt,1)+" kWh"],
+  [T("طاقة المنشأة (شبه منحرف)","Facility energy (trapezoidal)"),fmt(res.eFac,1)+" kWh"],
+  [T("PUE موزون بالطاقة","Energy-weighted PUE"),fmt(res.pueE,4)],
+  [T("متوسط PUE اللحظي البسيط","Simple mean instantaneous PUE"),fmt(res.pueSimple,4)],
+  [T("ذروة IT / منشأة","Peak IT / facility"),fmt(res.peakIt,1)+" / "+fmt(res.peakFac,1)+" kW"],
+  [T("متوسط IT","Average IT"),fmt(res.avgIt,1)+" kW"],
+  [T("عامل حمل IT ‏(متوسط/ذروة)","IT load factor (avg/peak)"),fmt(res.loadFactor*100,1)+" %"],
+  [T("مصدر البيانات","Data source"),esc(csvSource)]]);
+ drawCsv(res);
+ return res;
+}
+function setupCanvas(cv){
+ const dpr=Math.min(window.devicePixelRatio||1,1.5);
+ const w=cv.clientWidth||600,h=cv.clientHeight||220;
+ cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+ const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+ return{ctx,w,h};
+}
+function drawBars(cv,labels,values,colors,unit){
+ const{ctx,w,h}=setupCanvas(cv);ctx.clearRect(0,0,w,h);
+ const max=Math.max(...values,1e-9),bw=Math.min(90,(w-60)/values.length*0.6),gap=(w-60)/values.length;
+ ctx.font="12px system-ui";ctx.textAlign="center";
+ values.forEach((v,i)=>{const x=30+gap*i+gap/2,bh=(h-70)*v/max;
+  ctx.fillStyle=colors[i%colors.length];ctx.fillRect(x-bw/2,h-40-bh,bw,bh);
+  ctx.fillStyle="#e8f3ff";ctx.fillText(fmt(v,Math.abs(v)<1?4:Math.abs(v)<10?2:0)+unit,x,h-46-bh);
+  ctx.fillStyle="#a5c8ea";ctx.fillText(labels[i],x,h-18);});
+}
+function drawPue(r){
+ if(!r){const{ctx,w,h}=setupCanvas($("pueChart"));ctx.clearRect(0,0,w,h);return;}
+ drawBars($("pueChart"),["IT",T("تبريد","Cooling"),T("توزيع","Dist."),T("أخرى","Other")],
+  [r.it,r.cool,r.dist,r.other],["#34d399","#7dd3fc","#a78bfa","#fbbf24"]," kW");
+}
+function drawAvail(r){
+ if(!r){const{ctx,w,h}=setupCanvas($("availChart"));ctx.clearRect(0,0,w,h);return;}
+ drawBars($("availChart"),[T("وحدة","Unit"),T("سلسلة","Series"),T("توازي","Parallel"),r.k+"-of-"+r.n],
+  [r.downA,(1-r.series)*525600,(1-r.parallel)*525600,(1-r.kn)*525600],
+  ["#f87171","#fbbf24","#34d399","#7dd3fc"]," "+T("دقيقة","min"));
+}
+function drawCsv(res){
+ const cv=$("csvChart"),{ctx,w,h}=setupCanvas(cv);ctx.clearRect(0,0,w,h);
+ if(!res||res.rows.length<2)return;
+ const rows=res.rows,max=Math.max(...rows.map(r=>r.fac))*1.1,min=0;
+ const t0=rows[0].ms,t1=rows[rows.length-1].ms,X=i=>36+(w-52)*(t1>t0?(rows[i].ms-t0)/(t1-t0):0),Y=v=>h-34-(h-64)*(v-min)/(max-min);
+ ctx.strokeStyle="rgba(125,211,252,.35)";ctx.beginPath();ctx.moveTo(36,10);ctx.lineTo(36,h-34);ctx.lineTo(w-16,h-34);ctx.stroke();
+ const line=(key,color)=>{ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();rows.forEach((r,i)=>i?ctx.lineTo(X(i),Y(r[key])):ctx.moveTo(X(i),Y(r[key])));ctx.stroke();ctx.lineWidth=1;};
+ line("fac","#a78bfa");line("it","#34d399");
+ ctx.font="12px system-ui";ctx.textAlign="left";
+ ctx.fillStyle="#34d399";ctx.fillText("IT kW",42,22);
+ ctx.fillStyle="#a78bfa";ctx.fillText(T("منشأة kW","Facility kW"),110,22);
+ ctx.fillStyle="#a5c8ea";ctx.fillText(rows[0].ts,36,h-12);
+ ctx.textAlign="right";ctx.fillText(rows[rows.length-1].ts,w-16,h-12);
+}
+function kpi(label,value){return "<div class=\"kpi\"><span>"+label+"</span><strong>"+value+"</strong></div>";}
+function computeAll(){
+ state.pue=calcPue();state.cool=calcCool();state.racks=calcRacks();state.ups=calcUps();
+ state.gen=calcGen();state.avail=calcAvail();state.sustain=calcSustain(state.pue);state.csv=calcCsv();
+ const p=state.pue,c=state.cool,rk=state.racks,u=state.ups,g=state.gen,a=state.avail;
+ $("kpis").innerHTML=[
+  kpi("PUE",p?fmt(p.pue,3):"—"),kpi("DCiE",p?fmt(p.dc*100,1)+" %":"—"),
+  kpi(T("قدرة المنشأة","Facility power"),p?fmt(p.fac,0)+" kW":"—"),
+  kpi(T("طاقة سنوية","Annual energy"),p?fmt(p.facMwh,0)+" MWh":"—"),
+  kpi(T("كلفة سنوية","Annual cost"),p?fmt(p.cost,0):"—"),
+  kpi(T("طن تبريد","Cooling tons"),c?fmt(c.tons,1):"—"),
+  kpi(T("تدفق هواء","Airflow"),c?fmt(c.cfm,0)+" CFM":"—"),
+  kpi(T("وحدات CRAH","CRAH units"),c?fmt(c.total,0):"—"),
+  kpi("kW/rack",rk?fmt(rk.kw,1):"—"),
+  kpi("W/m²",rk?fmt(rk.wm2,0):"—"),
+  kpi("UPS kVA",u?fmt(u.kva,0):"—"),
+  kpi(T("زمن بطارية","Battery runtime"),u?fmt(u.runtimeH*60,1)+" "+T("دقيقة","min"):"—"),
+  kpi(T("مولّد kVA","Generator kVA"),g?fmt(g.kva,0):"—"),
+  kpi(T("توقف وحدة/سنة","Unit downtime/yr"),a?fmt(a.downA,1)+" "+T("دقيقة","min"):"—")
+ ].join("");
+ drawPue(p);drawAvail(a);
+}
+function exportRows(){
+ const secSrc=sec=>editedSections[sec]?"user_entered_inputs":"synthetic_sample";
+ const anyEdited=Object.keys(editedSections).length>0;
+ const rows=[["meta","educational_only",1,"bool","not_a_design_or_tier_certification"],
+  ["meta","inputs_source",anyEdited?"mixed_or_user_entered":"synthetic_sample","text","per_section_source_in_rows"],
+  ["meta","csv_source",csvSource,"text","labelled"]];
+ const add=(sec,name,val,unit,src)=>rows.push([sec,name,(val===null||val===undefined||(typeof val==="number"&&!isFinite(val)))?null:val,unit,src||secSrc(sec)]);
+ const p=state.pue,c=state.cool,rk=state.racks,u=state.ups,g=state.gen,a=state.avail,s=state.sustain,csv=state.csv;
+ if(p){add("pue","it_kw",p.it,"kW");add("pue","facility_kw",p.fac,"kW");add("pue","pue",p.pue,"ratio");add("pue","dcie_pct",p.dc*100,"%");add("pue","annual_facility_mwh",p.facMwh,"MWh");add("pue","annual_cost",p.cost,"currency");add("pue","annual_co2_t",p.co2t,"t");}
+ if(c){add("cooling","heat_kw",c.heat,"kW");add("cooling","tons",c.tons,"tons");add("cooling","cfm",c.cfm,"CFM");add("cooling","crah_total",c.total,"units");add("cooling","util_one_failed_pct",c.utilFail,"%");}
+ if(rk){add("racks","total_it_kw",rk.total,"kW");add("racks","w_per_m2",rk.wm2,"W/m2");add("racks","remaining_kw",rk.remain,"kW");add("racks","years_to_full",rk.years,"years");}
+ if(u){add("ups","kva",u.kva,"kVA");add("ups","loss_kw",u.loss,"kW");add("ups","usable_kwh",u.usable,"kWh");add("ups","runtime_min",u.runtimeH*60,"min");add("ups","ah_required",u.ahReq,"Ah");}
+ if(g){add("gen","required_kva",g.kva,"kVA");add("gen","tank_hours",g.tankH,"h");add("gen","fuel_for_autonomy_l",g.fuelNeed,"L");}
+ if(a){add("avail","unit_pct",a.A*100,"%");add("avail","downtime_min_year",a.downA,"min");add("avail","series_pct",a.series*100,"%");add("avail","parallel_pct",a.parallel*100,"%");add("avail","k_of_n_pct",a.kn*100,"%");}
+ if(s){add("sustain","wue_l_per_kwh",s.wue,"L/kWh");add("sustain","cue_kg_per_kwh",s.cue,"kg/kWh");add("sustain","erf_simplified_pct",s.erf,"%");add("sustain","saving_mwh",s.saveMwh,"MWh");}
+ if(csv){add("csv","rows",csv.rows.length,"count",csvSource);add("csv","it_energy_kwh",csv.eIt,"kWh",csvSource);add("csv","facility_energy_kwh",csv.eFac,"kWh",csvSource);add("csv","energy_weighted_pue",csv.pueE,"ratio",csvSource);add("csv","peak_it_kw",csv.peakIt,"kW",csvSource);add("csv","load_factor_pct",csv.loadFactor*100,"%",csvSource);}
+ if(p){add("pue","cooling_kw",p.cool,"kW");add("pue","distribution_loss_kw",p.dist,"kW");add("pue","other_kw",p.other,"kW");add("pue","overhead_kw",p.overhead,"kW");add("pue","annual_it_mwh",p.itMwh,"MWh");add("pue","price_per_kwh",p.price,"currency/kWh");add("pue","emission_factor",p.ef,"kg/kWh");add("pue","hours_year",p.hrs,"h");}
+ if(c){add("cooling","btu_h",c.btu,"Btu/h");add("cooling","delta_t_c",c.dTC,"C");add("cooling","airflow_m3s",c.m3s,"m3/s");add("cooling","crah_required_n",c.req,"units");add("cooling","crah_spare",c.spare,"units");add("cooling","util_normal_pct",c.utilNormal,"%");}
+ if(rk){add("racks","racks",rk.n,"count");add("racks","kw_per_rack",rk.kw,"kW");add("racks","area_m2",rk.area,"m2");add("racks","capacity_kw",rk.cap,"kW");add("racks","utilization_pct",rk.util,"%");add("racks","growth_pct",rk.growth,"%");}
+ if(u){add("ups","load_kw",u.load,"kW");add("ups","pf",u.pf,"ratio");add("ups","efficiency_pct",u.eff,"%");add("ups","input_kw",u.input,"kW");add("ups","ah_per_string",u.ah,"Ah");add("ups","voltage_v",u.volt,"V");add("ups","strings",u.strings,"count");add("ups","dod_pct",u.dod,"%");}
+ if(g){add("gen","load_kw",g.load,"kW");add("gen","margin_pct",g.margin,"%");add("gen","derate_temp_pct",g.dT,"%");add("gen","derate_alt_pct",g.dA,"%");add("gen","fuel_rate_l_h",g.fuel,"L/h");add("gen","tank_l",g.tank,"L");add("gen","fuel_shortfall_l",g.short,"L");}
+ if(a){add("avail","mtbf_h",a.mtbf,"h");add("avail","mttr_h",a.mttr,"h");add("avail","series_downtime_min_year",(1-a.series)*525600,"min");add("avail","parallel_downtime_min_year",(1-a.parallel)*525600,"min");add("avail","k_of_n_downtime_min_year",(1-a.kn)*525600,"min");}
+ if(s){add("sustain","water_l_year",s.water,"L");add("sustain","renewable_pct",s.ren,"%");add("sustain","renewable_mwh",s.renMwh,"MWh");add("sustain","recovered_kw",s.rec,"kW");add("sustain","target_pue",s.target,"ratio");add("sustain","saving_cost",s.saveCost,"currency");add("sustain","saving_co2_t",s.saveCo2,"t");}
+ if(c){add("cooling","heat_it_kw",c.heatIt,"kW");add("cooling","ups_heat_kw",c.upsHeat,"kW");add("cooling","crah_unit_kw",c.cap,"kW");}
+ if(u){add("ups","battery_efficiency_pct",u.beff,"%");add("ups","target_runtime_h",u.target,"h");add("ups","ah_required_total",u.ahReq*u.strings,"Ah");}
+ if(g){add("gen","pf",g.pf,"ratio");add("gen","target_autonomy_h",g.aut,"h");}
+ if(a){add("avail","series_n",a.sn,"count");add("avail","parallel_n",a.pn,"count");add("avail","k",a.k,"count");add("avail","n",a.n,"count");}
+ if(rk){add("racks","extra_racks_same_density",rk.remain>0?Math.floor(rk.remain/rk.kw):0,"count");}
+ if(p){add("pue","overhead_pct_of_facility",p.overhead/p.fac*100,"%");}
+ if(csv){add("csv","avg_facility_kw",csv.avgFac,"kW",csvSource);add("csv","start_timestamp",csv.rows[0].ts,"iso",csvSource);add("csv","end_timestamp",csv.rows[csv.rows.length-1].ts,"iso",csvSource);}
+ if(csv){add("csv","duration_h",csv.dur,"h",csvSource);add("csv","simple_mean_pue",csv.pueSimple,"ratio",csvSource);add("csv","peak_facility_kw",csv.peakFac,"kW",csvSource);add("csv","avg_it_kw",csv.avgIt,"kW",csvSource);}
+ for(const sec of["pue","cooling","racks","ups","gen","avail","sustain","csv"])
+  if(!state[{pue:"pue",cooling:"cool",racks:"racks",ups:"ups",gen:"gen",avail:"avail",sustain:"sustain",csv:"csv"}[sec]])
+   rows.push(["meta","invalid_section",sec,"text","excluded_from_export"]);
+ return rows;
+}
+function download(name,content,type){
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function guard(v){if(typeof v==="number")return String(v);const s=String(v==null?"":v);return /^[=+\-@\t\r]/.test(s)?"'"+s:s;}
+$("exportCsvBtn").addEventListener("click",()=>{
+ const rows=exportRows();
+ const csv="section,metric,value,unit,source\n"+rows.map(r=>r.map(x=>{const s=guard(x);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(",")).join("\n")+"\n";
+ download("lab60-data-center.csv","\uFEFF"+csv,"text/csv");logEvent("تم تصدير CSV","CSV exported");
+});
+$("exportJsonBtn").addEventListener("click",()=>{
+ const obj={lab:"LAB 60 — Data Center & Critical Facilities Engineering Lab",developer:"Developer Mortada / المطور مرتضى",
+  educational_only:true,not_a_design_or_tier_certification:true,exported_at:new Date().toISOString(),
+  rows:exportRows().map(r=>({section:r[0],metric:r[1],value:r[2],unit:r[3],source:r[4]}))};
+ download("lab60-data-center.json",JSON.stringify(obj,null,2),"application/json");logEvent("تم تصدير JSON","JSON exported");
+});
+
+function applyLang(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.title=lang==="ar"?"LAB 60 — مختبر هندسة مراكز البيانات والمنشآت الحرجة | المطور مرتضى":"LAB 60 — Data Center & Critical Facilities Engineering Lab | Developer Mortada";
+ document.querySelectorAll("[data-ar]").forEach(el=>{el.textContent=lang==="ar"?el.dataset.ar:el.dataset.en;});
+ $("pueChart").setAttribute("aria-label",T("رسم PUE","PUE chart"));$("availChart").setAttribute("aria-label",T("رسم التوفر","Availability chart"));$("csvChart").setAttribute("aria-label",T("رسم سجل القدرة","Power log chart"));$("sabInput").setAttribute("aria-label",T("اسأل صابونة AI","Ask Sabouna AI"));$("sabClose").setAttribute("aria-label",T("إغلاق","Close"));
+ $("langBtn").textContent=lang==="ar"?"English":"العربية";
+ $("sabInput").placeholder=T("اسأل صابونة عن PUE أو البطارية أو التوفر…","Ask Sabouna about PUE, battery or availability…");
+ renderChips();updateBanner();computeAll();
+}
+function updateBanner(){
+ const b=$("sampleBanner");
+ if(edited||csvEdited)b.textContent=T("عدّلت جزءاً من البيانات — الأقسام غير المعدّلة ما زالت عيّنة اصطناعية موسومة، ومصدر كل قسم في التصدير. تعليمي فقط: ليس تصميم منشأة حرجة ولا اعتماد Tier ولا بديلاً عن مهندس مؤهل.",
+  "You edited part of the data — untouched sections remain the labelled synthetic sample, and export labels each section source. Educational only: not a critical-facility design, not a Tier certification, and no substitute for a qualified engineer.");
+ else b.textContent=T("⚠ البيانات الافتراضية عيّنة اصطناعية موسومة لأغراض التعليم — عدّل أي حقل لتصبح بياناتك. تعليمي فقط: ليس تصميم منشأة حرجة ولا اعتماد Tier ولا بديلاً عن مهندس مؤهل.",
+  "⚠ Default data is a labelled synthetic sample for education — edit any field to make it yours. Educational only: not a critical-facility design, not a Tier certification, and no substitute for a qualified engineer.");
+}
+$("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";applyLang();logEvent("بُدّلت اللغة","Language switched");});
+document.querySelectorAll("input[type=number]").forEach(el=>el.addEventListener("input",()=>{
+ const sec=el.closest("section");if(sec)editedSections[sec.id]=true;
+ if(sec&&sec.id==="pue")editedSections.sustain=true;
+ if(!edited){edited=true;updateBanner();logEvent("بدأت بيانات المستخدم (تعديل العيّنة)","User data started (sample edited)");}
+ computeAll();
+}));
+$("csvText").addEventListener("input",()=>{
+ if(csvSource.startsWith("user_file"))csvSource="user_entered";
+ else if(csvSource==="synthetic_sample"&&$("csvText").value!==sampleCsv())csvSource="user_entered";
+ csvEdited=csvSource!=="synthetic_sample";updateBanner();computeAll();
+});
+$("sampleBtn").addEventListener("click",()=>{$("csvText").value=sampleCsv();csvSource="synthetic_sample";csvEdited=false;updateBanner();computeAll();logEvent("حُمّلت عيّنة CSV الاصطناعية","Synthetic CSV sample loaded");});
+$("downloadSampleBtn").addEventListener("click",()=>{download("lab60-synthetic-sample.csv",sampleCsv(),"text/csv");logEvent("نُزّلت العيّنة","Sample downloaded");});
+$("csvFile").addEventListener("change",e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(f.size>400000){$("csvMsg").textContent=T("الملف كبير جداً (>400KB) — أُبقيت البيانات السابقة.","File too large (>400KB) — previous data kept.");return;}
+ f.text().then(txt=>{const res=parseCsv(txt);
+  if(res.error){$("csvMsg").textContent=res.error+T(" — أُبقيت البيانات السابقة."," — previous data kept.");logEvent("رُفض ملف CSV","CSV file rejected");return;}
+  $("csvText").value=txt;csvSource="user_file:"+f.name;csvEdited=true;updateBanner();computeAll();
+  logEvent("استُورد ملف CSV صالح","Valid CSV file imported");
+ }).catch(()=>{$("csvMsg").textContent=T("تعذّرت قراءة الملف.","Could not read the file.");});
+ e.target.value="";
+});
+$("csvFileLabel").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("csvFile").click();}});
+let resizeT=null;
+window.addEventListener("resize",()=>{clearTimeout(resizeT);resizeT=setTimeout(computeAll,150);});
+window.addEventListener("scroll",()=>{
+ const h=document.documentElement,max=h.scrollHeight-h.clientHeight;
+ $("mzScroll").style.width=(max>0?(h.scrollTop/max*100):0)+"%";
+},{passive:true});
+
+/* Sabouna AI */
+const sabHistory=[];
+function sabSay(text,me){
+ const d=document.createElement("div");d.className="bub "+(me?"me":"her");d.textContent=text;
+ $("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return d;
+}
+const chipsDef=[
+ [()=>T("ما PUE الحالي؟","What is the current PUE?")],
+ [()=>T("كم زمن البطارية؟","Battery runtime?")],
+ [()=>T("كم التوفر والتوقف؟","Availability and downtime?")],
+ [()=>T("كيف أستخدم المختبر؟","How do I use this lab?")]];
+function renderChips(){
+ const box=$("sabChips");box.innerHTML="";
+ chipsDef.forEach(c=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=c[0]();
+  b.addEventListener("click",()=>askSab(c[0]()));box.appendChild(b);});
+}
+function localAnswer(q){
+ const s=q.toLowerCase().replace(/[\u064B-\u0652\u0640]/g,""),p=state.pue,c=state.cool,rk=state.racks,u=state.ups,g=state.gen,a=state.avail,sus=state.sustain,csv=state.csv;
+ const has=(...ws)=>ws.some(w=>s.includes(w));
+ const eduIntent=has("اشرح","مفاهيم","explain","concept","ما هو","what is");
+ const designAsk=has("صمم","تصميم","اعتمد","شهادة","تصنيف","تير","design","approve","accredit","sign-off","certif","safety approval","is this safe")||/\btier\s*(iv|iii|ii|i|\d)?\b/.test(s);
+ if(designAsk&&!(eduIntent&&!has("صمم لي","design my","design for me","اعتمد","approve")))
+  return T("هذا مختبر تعليمي فقط — لا أقدّم تصميم منشأة حرجة نهائياً ولا اعتماد Tier. راجع مهندساً مؤهلاً ومعايير TIA-942/Uptime وASHRAE TC 9.9.",
+   "This is an educational lab only — I do not provide a final critical-facility design or Tier certification. Consult a qualified engineer and the TIA-942/Uptime and ASHRAE TC 9.9 references.");
+ if(has("csv","سجل","عامل الحمل","load factor")||/\blog\b/.test(s))return csv?T("سجل CSV: ‏","CSV log: ")+csv.rows.length+T(" صف، PUE موزون بالطاقة "," rows, energy-weighted PUE ")+fmt(csv.pueE,4)+T("، عامل حمل "," , load factor ")+fmt(csv.loadFactor*100,1)+"%.":T("بيانات CSV غير صالحة حالياً — راجع رسالة القسم 8.","CSV data is currently invalid — see the section 8 message.");
+ if(has("pue","dcie","كفاءة","efficiency"))return p?T("PUE الحالي ","Current PUE ")+fmt(p.pue,3)+T(" وDCiE ‏"," and DCiE ")+fmt(p.dc*100,1)+"%"+T("، قدرة المنشأة "," , facility power ")+fmt(p.fac,0)+" kW"+T(" مقابل IT ‏"," vs IT ")+fmt(p.it,0)+" kW.":T("قسم PUE غير صالح حالياً — أصلح المدخلات.","The PUE section is currently invalid — fix the inputs.");
+ if(has("تبريد","cooling","cfm","crah","هواء","airflow","tons","تكييف","heat load","حمل حراري")||/(^|\s)طن(\s|$)/.test(s))return c?T("الحمل الحراري ","Heat load ")+fmt(c.heat,0)+" kW = "+fmt(c.tons,1)+T(" طن، تدفق الهواء "," tons, airflow ")+fmt(c.cfm,0)+" CFM"+T("، وحدات CRAH ‏",", CRAH units ")+c.total+" (N+"+c.spare+").":T("قسم التبريد غير صالح حالياً.","The cooling section is currently invalid.");
+ if((has("راكات","كثافة","density")||/\bracks?\b/.test(s)||/(^|\s)راك(\s|$)/.test(s))&&!has("بطارية","battery","مولد","generator","ups"))return rk?T("حمل الراكات ","Rack load ")+fmt(rk.total,0)+" kW"+T(" بكثافة "," at density ")+fmt(rk.wm2,0)+" W/m²"+T("، متبقٍّ "," , remaining ")+fmt(rk.remain,0)+" kW.":T("قسم الراكات غير صالح حالياً.","The racks section is currently invalid.");
+ if(has("بطارية","battery","ups")||(has("زمن التشغيل","runtime")&&!has("مولد","مولّد","generator","خزان","tank")))return u?T("UPS ‏","UPS ")+fmt(u.kva,0)+" kVA"+T("، خسائر "," , losses ")+fmt(u.loss,1)+" kW"+T("، زمن بطارية (طاقة مبسطة) "," , battery runtime (simplified energy) ")+fmt(u.runtimeH*60,1)+" "+T("دقيقة","min")+T("، سعة بطارية "," , battery capacity ")+fmt(u.ah,0)+" Ah×"+u.strings+T(" سلسلة، طاقة قابلة للاستخدام "," strings, usable energy ")+fmt(u.usable,1)+" kWh.":T("قسم UPS غير صالح حالياً.","The UPS section is currently invalid.");
+ if(has("مولد","مولّد","generator","وقود","fuel","خزان","tank","ديزل","diesel","استقلالية","autonomy"))return g?T("مولّد مطلوب ","Required generator ")+fmt(g.kva,0)+" kVA"+T("، الخزان يكفي "," , tank lasts ")+fmt(g.tankH,1)+" h"+T("، وقود الاستقلالية "," , autonomy fuel ")+fmt(g.fuelNeed,0)+" L.":T("قسم المولّد غير صالح حالياً.","The generator section is currently invalid.");
+ if(has("توفر","availability","sla","توقف","downtime","mtbf","mttr","تكرار","redundancy"))return a?T("توفر الوحدة ","Unit availability ")+fmt(a.A*100,4)+"%"+T("، توقف "," , downtime ")+fmt(a.downA,1)+T(" دقيقة/سنة، "," min/year, ")+a.k+"-of-"+a.n+" = "+fmt(a.kn*100,6)+"%.":T("قسم التوفر غير صالح حالياً.","The availability section is currently invalid.");
+ if(has("water","wue","كربون","carbon","استدامة","sustainab","استرداد","توفير","saving","recovered","متجدد","renewable")||/\b(cue|erf)\b/.test(s)||/(^|\s)ماء(\s|$)/.test(s))return sus?"WUE "+fmt(sus.wue,3)+" L/kWh, CUE "+fmt(sus.cue,3)+" kgCO₂/kWh, ERF "+fmt(sus.erf,1)+"%"+T(" (تعريف مبسّط)."," (simplified definition)."):T("قسم الاستدامة غير صالح حالياً.","The sustainability section is currently invalid.");
+ if(has("تصدير","export"))return T("صدّر CSV أو JSON من أزرار لوحة التحكم — بالوحدات ومصدر موسوم لكل قسم.","Export CSV or JSON from the dashboard buttons — with units and a labelled source per section.");
+ if(has("مطور","developer","من صنع","who made"))return T("المطور مرتضى / Developer Mortada · Developer: MURTAZA","Developer Mortada / المطور مرتضى · Developer: MURTAZA");
+ if(has("استخدم","استخدام","how to use","how do i use","كيف"))return T("عدّل أي مدخل في الأقسام الثمانية فتُحسب اللوحة فوراً، الصق CSV في القسم 8، وصدّر CSV/JSON من اللوحة. البيانات الافتراضية عيّنة اصطناعية موسومة.",
+  "Edit any input in the eight sections and the dashboard recomputes instantly; paste a CSV in section 8 and export CSV/JSON from the dashboard. Default data is a labelled synthetic sample.");
+ if(has("تواصل","contact","انستغرام","instagram","هاتف","phone"))return "@hd34 https://instagram.com/hd34 · +17633422732 · +447576061496";
+ if(has("ما هذا","what is this","المختبر","about"))return T("LAB 60 مختبر هندسة مراكز البيانات والمنشآت الحرجة من المطور مرتضى ضمن MURTAZA ENGINEERING & TECHNOLOGY LABS — تعليمي فقط.",
+  "LAB 60 is the Data Center & Critical Facilities Engineering Lab by Developer Mortada in MURTAZA ENGINEERING & TECHNOLOGY LABS — educational only.");
+ return null;
+}
+async function askSab(q){
+ q=(q||"").trim();if(!q)return;
+ sabSay(q,true);sabHistory.push({role:"user",content:q});
+ const local=localAnswer(q);
+ if(local){sabSay(local,false);sabHistory.push({role:"assistant",content:local});while(sabHistory.length>20)sabHistory.shift();return;}
+ const thinking=sabSay(T("صابونة تفكّر… 🔴","Sabouna is thinking… 🔴"),false);
+ try{
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),20000);
+  const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+   method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+   body:JSON.stringify({message:q,project:"lab-data-center-critical-facilities",lang:lang,history:sabHistory.slice(0,-1).slice(-10)})});
+  const data=await res.json().catch(()=>null);clearTimeout(timer);
+  if(res.ok&&data&&data.reply){thinking.textContent=data.reply;sabHistory.push({role:"assistant",content:data.reply});}
+  else thinking.textContent=(data&&data.error)?String(data.error).slice(0,300):T("صابونة غير متاحة حالياً للأسئلة العامة — جرّب سؤالاً عن بيانات المختبر.","Sabouna is currently unavailable for general questions — try asking about the lab data.");
+ }catch(e){thinking.textContent=T("صابونة غير متاحة حالياً للأسئلة العامة — جرّب سؤالاً عن بيانات المختبر.","Sabouna is currently unavailable for general questions — try asking about the lab data.");}
+ while(sabHistory.length>20)sabHistory.shift();
+}
+function setSab(open){const p=$("sabPanel");p.classList.toggle("open",open);$("sabBtn").setAttribute("aria-expanded",open?"true":"false");}
+$("sabClose").addEventListener("click",()=>{setSab(false);$("sabBtn").focus();});
+$("sabBtn").addEventListener("click",()=>{
+ const p=$("sabPanel");setSab(!p.classList.contains("open"));
+ if(p.classList.contains("open")){if(!$("sabMsgs").children.length)sabSay(T("أهلاً! أنا صابونة AI 🔴 اسألني عن PUE أو التبريد أو البطارية أو التوفر من بياناتك الحية.","Hi! I am Sabouna AI 🔴 Ask me about PUE, cooling, battery or availability from your live data."),false);$("sabInput").focus();}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sabPanel").classList.contains("open")){setSab(false);$("sabBtn").focus();}});
+$("sabForm").addEventListener("submit",e=>{e.preventDefault();const v=$("sabInput").value;$("sabInput").value="";askSab(v);});
+document.addEventListener("pointermove",e=>{if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const b=$("sabBtn").getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+ const dx=e.clientX-cx,dy=e.clientY-cy,m=Math.max(Math.hypot(dx,dy),1);
+ $("sabBtn").style.setProperty("--px",(dx/m*3)+"px");$("sabBtn").style.setProperty("--py",(dy/m*3)+"px");
+},{passive:true});
+
+/* Animation v2 hero: data-center racks, airflow, live without touch */
+(function(){
+ const cv=$("heroCanvas"),ctx=cv.getContext("2d");
+ const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ let raf=null,t0=performance.now();
+ function size(){const dpr=Math.min(window.devicePixelRatio||1,1.5);
+  cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);}
+ function draw(now){
+  const w=cv.clientWidth,h=cv.clientHeight,t=(now-t0)/1000;
+  ctx.clearRect(0,0,w,h);
+  const racks=Math.max(4,Math.floor(w/110)),rw=Math.min(74,(w-40)/racks-14),rh=h*0.62,y0=h*0.2;
+  for(let i=0;i<racks;i++){
+   const x=20+i*((w-40)/racks)+6;
+   ctx.fillStyle="rgba(10,28,60,.92)";ctx.strokeStyle="rgba(125,211,252,.55)";
+   ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y0,rw,rh,8);else ctx.rect(x,y0,rw,rh);ctx.fill();ctx.stroke();
+   for(let u=0;u<8;u++){
+    const uy=y0+10+u*(rh-20)/8;
+    ctx.fillStyle="rgba(20,48,96,.95)";ctx.fillRect(x+6,uy,rw-12,(rh-20)/8-5);
+    for(let led=0;led<4;led++){
+     const on=Math.sin(t*3+i*1.7+u*2.3+led*1.1)>0;
+     ctx.fillStyle=on?(led%3===0?"#a78bfa":led%3===1?"#34d399":"#7dd3fc"):"rgba(125,211,252,.18)";
+     ctx.beginPath();ctx.arc(x+14+led*12,uy+((rh-20)/8-5)/2,2.6,0,7);ctx.fill();
+    }
+   }
+  }
+  for(let i=0;i<26;i++){
+   const px=((i*97+t*(40+i%5*14))%(w+40))-20,py=h*0.12+((i*53)%Math.max(h*0.76,1))+Math.sin(t*2+i)*6;
+   ctx.fillStyle=i%3===0?"rgba(167,139,250,.85)":i%3===1?"rgba(52,211,153,.85)":"rgba(125,211,252,.85)";
+   ctx.beginPath();ctx.arc(px,py,2.2,0,7);ctx.fill();
+  }
+  ctx.strokeStyle="rgba(52,211,153,.5)";ctx.lineWidth=2;ctx.beginPath();
+  for(let x=0;x<=w;x+=8){const y=h*0.9+Math.sin(x/46+t*2.4)*7;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  ctx.stroke();ctx.lineWidth=1;
+ }
+ function frame(now){draw(now);raf=requestAnimationFrame(frame);}
+ function start(){if(raf===null&&!document.hidden)raf=requestAnimationFrame(frame);}
+ function stop(){if(raf!==null){cancelAnimationFrame(raf);raf=null;}}
+ size();
+ window.addEventListener("resize",()=>{size();if(reduced)draw(performance.now());});
+ if(reduced){draw(performance.now());}
+ else{start();
+  document.addEventListener("visibilitychange",()=>{document.hidden?stop():start();});}
+})();
+
+$("csvText").value=sampleCsv();
+applyLang();
+logEvent("حُمّل المختبر بالعيّنة الاصطناعية الموسومة","Lab loaded with the labelled synthetic sample");
+</script>
+</body>
+</html>
